@@ -1,0 +1,371 @@
+/* ================================================
+   FinSight AI — Global Styles
+   Design system tokens and base styles
+   ================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap');
+
+/* ──────────────────────────────────────────────
+   CSS Custom Properties (Design Tokens)
+────────────────────────────────────────────── */
+:root {
+  /* Brand palette */
+  --color-brand-primary:       hsl(226, 71%, 55%);
+  --color-brand-primary-light: hsl(226, 71%, 65%);
+  --color-brand-primary-dark:  hsl(226, 71%, 45%);
+  --color-brand-accent:        hsl(160, 84%, 39%);
+  --color-brand-accent-light:  hsl(160, 84%, 55%);
+  --color-brand-danger:        hsl(0, 76%, 60%);
+  --color-brand-danger-light:  hsl(0, 76%, 70%);
+  --color-brand-warning:       hsl(38, 92%, 55%);
+
+  /* Dark surface palette */
+  --color-bg-base:     hsl(222, 28%, 8%);
+  --color-bg-surface:  hsl(222, 24%, 12%);
+  --color-bg-elevated: hsl(222, 22%, 16%);
+  --color-bg-card:     hsl(222, 20%, 18%);
+  --color-bg-glass:    hsla(222, 24%, 18%, 0.6);
+
+  /* Text */
+  --color-text-primary:   hsl(210, 40%, 96%);
+  --color-text-secondary: hsl(215, 20%, 65%);
+  --color-text-muted:     hsl(215, 16%, 47%);
+  --color-text-disabled:  hsl(215, 12%, 35%);
+
+  /* Borders */
+  --color-border:        hsla(222, 24%, 30%, 0.5);
+  --color-border-subtle: hsla(222, 24%, 25%, 0.3);
+  --color-border-focus:  hsla(226, 71%, 55%, 0.7);
+
+  /* Gradients */
+  --gradient-primary: linear-gradient(135deg, hsl(226, 71%, 55%) 0%, hsl(270, 71%, 55%) 100%);
+  --gradient-accent:  linear-gradient(135deg, hsl(160, 84%, 39%) 0%, hsl(196, 84%, 45%) 100%);
+  --gradient-danger:  linear-gradient(135deg, hsl(0, 76%, 55%) 0%, hsl(330, 76%, 55%) 100%);
+  --gradient-bg:      radial-gradient(ellipse 80% 60% at 50% -10%, hsla(226, 71%, 55%, 0.18) 0%, transparent 70%);
+
+  /* Shadows */
+  --shadow-sm:   0 1px 3px hsla(0, 0%, 0%, 0.4);
+  --shadow-md:   0 4px 16px hsla(0, 0%, 0%, 0.4);
+  --shadow-lg:   0 8px 32px hsla(0, 0%, 0%, 0.5);
+  --shadow-glow: 0 0 40px hsla(226, 71%, 55%, 0.25);
+  --shadow-glow-sm: 0 0 20px hsla(226, 71%, 55%, 0.2);
+
+  /* Typography */
+  --font-display: 'Outfit', sans-serif;
+  --font-body:    'Inter', sans-serif;
+  --font-mono:    'JetBrains Mono', 'Fira Code', monospace;
+
+  /* Spacing scale */
+  --space-1:  0.25rem;
+  --space-2:  0.5rem;
+  --space-3:  0.75rem;
+  --space-4:  1rem;
+  --space-5:  1.25rem;
+  --space-6:  1.5rem;
+  --space-8:  2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* Border radius */
+  --radius-sm:   6px;
+  --radius-md:   12px;
+  --radius-lg:   16px;
+  --radius-xl:   24px;
+  --radius-2xl:  32px;
+  --radius-full: 9999px;
+
+  /* Transitions */
+  --transition-fast:   150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base:   250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow:   400ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-spring: 350ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ──────────────────────────────────────────────
+   Reset & Base
+────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-bg-base);
+  color: var(--color-text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ──────────────────────────────────────────────
+   Form System
+────────────────────────────────────────────── */
+
+/* Label */
+.form-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-2);
+  letter-spacing: 0.01em;
+}
+
+/* Input */
+.form-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: var(--color-bg-elevated);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+  outline: none;
+}
+
+.form-input::placeholder {
+  color: var(--color-text-disabled);
+}
+
+.form-input:hover {
+  border-color: hsla(222, 24%, 40%, 0.7);
+}
+
+.form-input:focus {
+  border-color: var(--color-brand-primary);
+  background: var(--color-bg-card);
+  box-shadow: 0 0 0 3px hsla(226, 71%, 55%, 0.15);
+}
+
+.form-input--error {
+  border-color: var(--color-brand-danger) !important;
+  box-shadow: 0 0 0 3px hsla(0, 76%, 60%, 0.12) !important;
+}
+
+/* Input wrapper (for icon suffix) */
+.form-input-wrapper {
+  position: relative;
+}
+
+.form-input-wrapper .form-input {
+  padding-right: 3rem;
+}
+
+.form-input-suffix {
+  position: absolute;
+  right: 0.875rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color var(--transition-fast);
+  background: none;
+  border: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+
+.form-input-suffix:hover {
+  color: var(--color-text-secondary);
+}
+
+/* Field group (label + input + error) */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Error message below field */
+.form-error {
+  font-size: 0.8125rem;
+  color: var(--color-brand-danger-light);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* ──────────────────────────────────────────────
+   Button System
+────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  border: none;
+  transition: all var(--transition-base);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Primary — gradient */
+.btn-primary {
+  background: var(--gradient-primary);
+  color: #fff;
+  box-shadow: 0 4px 16px hsla(226, 71%, 55%, 0.35);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px hsla(226, 71%, 55%, 0.5);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* Ghost / outline */
+.btn-ghost {
+  background: transparent;
+  color: var(--color-text-secondary);
+  border: 1.5px solid var(--color-border);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--color-bg-elevated);
+  border-color: hsla(222, 24%, 40%, 0.7);
+  color: var(--color-text-primary);
+}
+
+/* Danger */
+.btn-danger {
+  background: var(--gradient-danger);
+  color: #fff;
+  box-shadow: 0 4px 16px hsla(0, 76%, 55%, 0.3);
+}
+
+.btn-danger:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px hsla(0, 76%, 55%, 0.45);
+}
+
+/* Full width */
+.btn-block {
+  width: 100%;
+}
+
+/* Sizes */
+.btn-sm {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  border-radius: var(--radius-sm);
+}
+
+.btn-lg {
+  padding: 0.875rem 2rem;
+  font-size: 1rem;
+}
+
+/* ──────────────────────────────────────────────
+   Alert / Notification Banner
+────────────────────────────────────────────── */
+
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.alert-error {
+  background: hsla(0, 76%, 55%, 0.08);
+  border: 1px solid hsla(0, 76%, 55%, 0.25);
+  color: var(--color-brand-danger-light);
+}
+
+.alert-success {
+  background: hsla(160, 84%, 39%, 0.08);
+  border: 1px solid hsla(160, 84%, 39%, 0.25);
+  color: var(--color-brand-accent-light);
+}
+
+.alert-info {
+  background: hsla(226, 71%, 55%, 0.08);
+  border: 1px solid hsla(226, 71%, 55%, 0.25);
+  color: var(--color-brand-primary-light);
+}
+
+/* ──────────────────────────────────────────────
+   Spinner
+────────────────────────────────────────────── */
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid hsla(255, 100%, 100%, 0.25);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+.spinner--sm {
+  width: 16px;
+  height: 16px;
+}
+
+.spinner--brand {
+  border-color: hsla(226, 71%, 55%, 0.2);
+  border-top-color: var(--color-brand-primary);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ──────────────────────────────────────────────
+   Utility Animations
+────────────────────────────────────────────── */
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes blobFloat {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50%      { transform: translateY(-40px) scale(1.05); }
+}

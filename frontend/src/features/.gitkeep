@@ -1,0 +1,2 @@
+/* Feature slices (e.g. dashboard, budgets, transactions)
+   Each feature gets its own subdirectory. */

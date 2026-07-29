@@ -1,0 +1,307 @@
+/* ================================================
+   FinSight AI — Auth Pages Shared Styles
+   (used by LoginPage, RegisterPage, ForgotPasswordPage)
+   ================================================ */
+
+/* ── Page shell ──────────────────────────────────────────────── */
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  overflow: hidden;
+}
+
+@media (max-width: 900px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+  .auth-page__brand {
+    display: none;
+  }
+}
+
+/* ── Left — brand panel ──────────────────────────────────────── */
+.auth-page__brand {
+  position: relative;
+  background: var(--color-bg-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: var(--space-12) var(--space-12);
+  overflow: hidden;
+  border-right: 1px solid var(--color-border-subtle);
+}
+
+.auth-brand__blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  pointer-events: none;
+}
+
+.auth-brand__blob--1 {
+  width: 500px;
+  height: 500px;
+  background: hsl(226, 71%, 55%);
+  opacity: 0.14;
+  top: -120px;
+  left: -100px;
+  animation: blobFloat 14s ease-in-out infinite;
+}
+
+.auth-brand__blob--2 {
+  width: 400px;
+  height: 400px;
+  background: hsl(270, 71%, 55%);
+  opacity: 0.1;
+  bottom: -80px;
+  right: -80px;
+  animation: blobFloat 16s ease-in-out infinite reverse;
+}
+
+.auth-brand__top {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-brand__logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-12);
+}
+
+.auth-brand__logo-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--gradient-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px hsla(226, 71%, 55%, 0.4);
+}
+
+.auth-brand__logo-text {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  letter-spacing: -0.02em;
+}
+
+.auth-brand__logo-text span {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.auth-brand__headline {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--color-text-primary);
+  letter-spacing: -0.03em;
+  margin-bottom: var(--space-4);
+}
+
+.auth-brand__headline span {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.auth-brand__subtext {
+  font-size: 1rem;
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+  max-width: 380px;
+}
+
+.auth-brand__features {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.auth-brand__feature {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-bg-glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  animation: fadeSlideUp 0.5s ease both;
+}
+
+.auth-brand__feature:nth-child(1) { animation-delay: 0.1s; }
+.auth-brand__feature:nth-child(2) { animation-delay: 0.2s; }
+.auth-brand__feature:nth-child(3) { animation-delay: 0.3s; }
+
+.auth-brand__feature-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--gradient-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+
+.auth-brand__feature-text {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.auth-brand__feature-text strong {
+  display: block;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: 1px;
+}
+
+/* ── Right — form panel ──────────────────────────────────────── */
+.auth-page__form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8) var(--space-6);
+  background: var(--color-bg-base);
+  position: relative;
+}
+
+.auth-form-card {
+  width: 100%;
+  max-width: 440px;
+  animation: fadeSlideUp 0.5s ease both;
+}
+
+.auth-form-card__header {
+  margin-bottom: var(--space-8);
+}
+
+.auth-form-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  background: hsla(226, 71%, 55%, 0.1);
+  border: 1px solid hsla(226, 71%, 55%, 0.25);
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-brand-primary-light);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: var(--space-4);
+}
+
+.auth-form-card__title {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin-bottom: var(--space-2);
+}
+
+.auth-form-card__subtitle {
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary);
+}
+
+/* The form itself */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* Link below form */
+.auth-form__footer {
+  margin-top: var(--space-6);
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.auth-form__footer a,
+.auth-form__link {
+  color: var(--color-brand-primary-light);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color var(--transition-fast);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: inherit;
+  padding: 0;
+}
+
+.auth-form__footer a:hover,
+.auth-form__link:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+/* ── Mobile logo (shown when brand panel is hidden) ─────────── */
+.auth-mobile-logo {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+@media (max-width: 900px) {
+  .auth-mobile-logo {
+    display: flex;
+  }
+}
+
+/* ── Password strength indicator ────────────────────────────── */
+.password-strength {
+  display: flex;
+  gap: 4px;
+  margin-top: var(--space-2);
+}
+
+.password-strength__bar {
+  flex: 1;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-elevated);
+  transition: background var(--transition-base);
+}
+
+.password-strength__bar--weak   { background: var(--color-brand-danger); }
+.password-strength__bar--medium { background: var(--color-brand-warning); }
+.password-strength__bar--strong { background: var(--color-brand-accent); }
+
+/* ── Coming-soon badge ───────────────────────────────────────── */
+.coming-soon-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  background: hsla(38, 92%, 55%, 0.1);
+  border: 1px solid hsla(38, 92%, 55%, 0.3);
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-brand-warning);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
