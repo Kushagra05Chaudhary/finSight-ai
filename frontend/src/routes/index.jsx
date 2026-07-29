@@ -12,9 +12,14 @@ import RegisterPage            from '../pages/RegisterPage'
 import ForgotPasswordPage      from '../pages/ForgotPasswordPage'
 
 import DashboardLayout         from '../layouts/DashboardLayout'
-import DashboardPlaceholder    from '../pages/DashboardPlaceholder'
+import DashboardPage           from '../pages/DashboardPage'
 import ProfilePage             from '../pages/ProfilePage'
 import SettingsPage            from '../pages/SettingsPage'
+import TransactionsPage        from '../pages/TransactionsPage'
+import IncomePage              from '../pages/IncomePage'
+import ExpensesPage            from '../pages/ExpensesPage'
+import CategoriesPage          from '../pages/CategoriesPage'
+import ReportsPage             from '../pages/ReportsPage'
 
 export default function AppRoutes() {
   return (
@@ -32,9 +37,14 @@ export default function AppRoutes() {
       {/* ── Protected routes (require login) ───────────────── */}
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
-          <Route path="/dashboard" element={<DashboardPlaceholder />} />
-          <Route path="/profile"   element={<ProfilePage />} />
-          <Route path="/settings"  element={<SettingsPage />} />
+          <Route path="/dashboard"    element={<DashboardPage />} />
+          <Route path="/transactions" element={<TransactionsPage />} />
+          <Route path="/income"       element={<IncomePage />} />
+          <Route path="/expenses"     element={<ExpensesPage />} />
+          <Route path="/categories"   element={<CategoriesPage />} />
+          <Route path="/reports"      element={<ReportsPage />} />
+          <Route path="/profile"      element={<ProfilePage />} />
+          <Route path="/settings"     element={<SettingsPage />} />
         </Route>
       </Route>
 

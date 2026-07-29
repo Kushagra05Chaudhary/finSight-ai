@@ -1,19 +1,35 @@
 /**
- * FinSight AI — Redux Store
+ * FinSight AI — Redux Store Configuration
  */
 
-import { configureStore } from '@reduxjs/toolkit'
-import authReducer        from './authSlice'
+import { configureStore } from "@reduxjs/toolkit"
+import authReducer from "./authSlice"
+import categoryReducer from "./categorySlice"
+import incomeReducer from "./incomeSlice"
+import expenseReducer from "./expenseSlice"
+import transactionReducer from "./transactionSlice"
+import reportReducer from "./reportSlice"
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
+    categories: categoryReducer,
+    income: incomeReducer,
+    expenses: expenseReducer,
+    transactions: transactionReducer,
+    reports: reportReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: {
-        // Ignore these for file/blob payloads (avatar upload)
-        ignoredActions: ['auth/updateProfile/pending', 'auth/updateProfile/fulfilled'],
+        ignoredActions: [
+          "auth/updateProfile/pending",
+          "auth/updateProfile/fulfilled",
+          "expenses/createExpense/pending",
+          "expenses/createExpense/fulfilled",
+          "expenses/updateExpense/pending",
+          "expenses/updateExpense/fulfilled",
+        ],
       },
     }),
 })

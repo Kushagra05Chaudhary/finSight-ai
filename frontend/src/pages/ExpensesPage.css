@@ -1,0 +1,6 @@
+/* Expenses Page Specific Styles */
+.expenses-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}

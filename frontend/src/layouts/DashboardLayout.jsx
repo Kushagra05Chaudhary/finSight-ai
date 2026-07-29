@@ -3,12 +3,16 @@
  * Authenticated shell: sidebar + top nav + content outlet.
  */
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Outlet, NavLink, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   TrendingUp,
   LayoutDashboard,
+  ListFilter,
+  CreditCard,
+  Tag,
+  BarChart3,
   User,
   Settings,
   LogOut,
@@ -17,13 +21,18 @@ import {
   ChevronRight,
 } from 'lucide-react'
 
-import { logoutUser, selectUser } from '../store/authSlice'
+import { logoutUser, fetchProfile, selectUser } from '../store/authSlice'
 import './DashboardLayout.css'
 
 const NAV_ITEMS = [
-  { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { to: '/profile',   icon: User,            label: 'Profile'   },
-  { to: '/settings',  icon: Settings,        label: 'Settings'  },
+  { to: '/dashboard',    icon: LayoutDashboard, label: 'Dashboard'    },
+  { to: '/transactions', icon: ListFilter,      label: 'Transactions' },
+  { to: '/income',       icon: TrendingUp,      label: 'Income'       },
+  { to: '/expenses',     icon: CreditCard,      label: 'Expenses'     },
+  { to: '/categories',   icon: Tag,             label: 'Categories'   },
+  { to: '/reports',      icon: BarChart3,       label: 'Reports'      },
+  { to: '/profile',      icon: User,            label: 'Profile'      },
+  { to: '/settings',     icon: Settings,        label: 'Settings'     },
 ]
 
 export default function DashboardLayout() {
@@ -31,6 +40,12 @@ export default function DashboardLayout() {
   const navigate  = useNavigate()
   const user      = useSelector(selectUser)
   const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    if (!user) {
+      dispatch(fetchProfile())
+    }
+  }, [dispatch, user])
 
   const handleLogout = async () => {
     await dispatch(logoutUser())

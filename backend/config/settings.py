@@ -57,6 +57,7 @@ THIRD_PARTY_APPS = [
 LOCAL_APPS = [
     "apps.users",           # Custom User model — must come first
     "apps.authentication",
+    "apps.categories",
     "apps.expenses",
     "apps.income",
     "apps.transactions",
