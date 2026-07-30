@@ -1,0 +1,100 @@
+# ======================================================
+# FinSight AI — Docker Compose (Development)
+# ======================================================
+
+services:
+  # ──────────────────────────────────────────────────
+  # PostgreSQL 16 Database
+  # ──────────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    container_name: finsight_db
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - finsight_network
+
+  # ──────────────────────────────────────────────────
+  # Django Backend
+  # ──────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: finsight_backend
+    restart: unless-stopped
+    env_file:
+      - .env
+      - ./backend/.env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_HOST: ${POSTGRES_HOST:-db}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-True}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
+    volumes:
+      - ./backend:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - finsight_network
+
+  # ──────────────────────────────────────────────────
+  # React / Vite Frontend
+  # ──────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: finsight_frontend
+    restart: unless-stopped
+    env_file:
+      - ./frontend/.env
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000/api}
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    networks:
+      - finsight_network
+
+# ──────────────────────────────────────────────────
+# Named Volumes
+# ──────────────────────────────────────────────────
+volumes:
+  postgres_data:
+    name: finsight_postgres_data
+
+# ──────────────────────────────────────────────────
+# Networks
+# ──────────────────────────────────────────────────
+networks:
+  finsight_network:
+    name: finsight_network
+    driver: bridge
