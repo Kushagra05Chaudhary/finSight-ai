@@ -1,1 +1,1 @@
-"""Goals app — Phase 1 stub."""
+default_app_config = "apps.goals.apps.GoalsConfig"

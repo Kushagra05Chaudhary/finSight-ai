@@ -19,7 +19,10 @@ import {
   Menu,
   X,
   ChevronRight,
+  Wallet,
+  Target,
 } from 'lucide-react'
+
 
 import { logoutUser, fetchProfile, selectUser } from '../store/authSlice'
 import './DashboardLayout.css'
@@ -30,10 +33,13 @@ const NAV_ITEMS = [
   { to: '/income',       icon: TrendingUp,      label: 'Income'       },
   { to: '/expenses',     icon: CreditCard,      label: 'Expenses'     },
   { to: '/categories',   icon: Tag,             label: 'Categories'   },
+  { to: '/budgets',      icon: Wallet,          label: 'Budgets'      },
+  { to: '/goals',        icon: Target,          label: 'Savings Goals'},
   { to: '/reports',      icon: BarChart3,       label: 'Reports'      },
   { to: '/profile',      icon: User,            label: 'Profile'      },
   { to: '/settings',     icon: Settings,        label: 'Settings'     },
 ]
+
 
 export default function DashboardLayout() {
   const dispatch  = useDispatch()

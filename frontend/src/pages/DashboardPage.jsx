@@ -1,10 +1,10 @@
 /**
- * FinSight AI — Main Financial Dashboard Page
+ * FinSight AI — Main Financial Dashboard Page (Phase 5)
  */
 
 import { useEffect, useState } from "react"
 import { useDispatch, useSelector } from "react-redux"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, Link } from "react-router-dom"
 import {
   Wallet,
   TrendingUp,
@@ -14,6 +14,9 @@ import {
   ArrowRight,
   ListFilter,
   RefreshCw,
+  Target,
+  AlertTriangle,
+  CheckCircle,
 } from "lucide-react"
 import {
   ResponsiveContainer,
@@ -37,8 +40,162 @@ import DatePeriodSelector from "../components/ui/DatePeriodSelector"
 import ChartCard from "../components/ui/ChartCard"
 import EmptyChartState from "../components/ui/EmptyChartState"
 import SkeletonLoader from "../components/ui/SkeletonLoader"
+import { formatINR } from "../utils/currency"
 import "./DashboardPage.css"
 
+// ── Budget Widget ───────────────────────────────────────────────
+function BudgetOverviewWidget({ budgetSummary }) {
+  const budgets = budgetSummary?.top_budgets || []
+  const warningCount = budgetSummary?.warning_count || 0
+  const exceededCount = budgetSummary?.exceeded_count || 0
+
+  return (
+    <div className="db-widget">
+      <div className="db-widget__header">
+        <div>
+          <h3 className="db-widget__title">Budget Overview</h3>
+          <p className="db-widget__sub">
+            {warningCount > 0
+              ? `${warningCount} budget${warningCount !== 1 ? 's' : ''} need attention`
+              : "All budgets within limits"}
+          </p>
+        </div>
+        <Link to="/budgets" className="btn btn-ghost btn-sm">
+          Manage <ArrowRight size={14} />
+        </Link>
+      </div>
+
+      {budgets.length === 0 ? (
+        <div className="db-widget__empty">
+          <Wallet size={28} style={{ opacity: 0.4 }} />
+          <p>No budgets set for this month.</p>
+          <Link to="/budgets" className="btn btn-ghost btn-sm">
+            <Plus size={14} /> Set Budgets
+          </Link>
+        </div>
+      ) : (
+        <div className="db-budget-list">
+          {budgets.map((b) => {
+            const clr =
+              b.status === "exceeded" ? "#ef4444"
+              : b.status === "warning"  ? "#f59e0b"
+              : "#10b981"
+            const pct = Math.min(b.usage_percentage, 100)
+            return (
+              <div key={b.id} className="db-budget-row">
+                <div className="db-budget-row__top">
+                  <div
+                    className="db-budget-row__chip"
+                    style={{ background: `${b.category_color}22`, color: b.category_color }}
+                  >
+                    {b.category_name}
+                  </div>
+                  <span className="db-budget-row__pct" style={{ color: clr }}>
+                    {b.usage_percentage}%
+                  </span>
+                  {b.is_warning && (
+                    <AlertTriangle size={14} style={{ color: clr }} />
+                  )}
+                </div>
+                <div className="db-budget-progress">
+                  <div
+                    className="db-budget-progress__fill"
+                    style={{ width: `${pct}%`, background: clr }}
+                  />
+                </div>
+                <div className="db-budget-row__amounts">
+                  <span>{formatINR(b.spent_amount)} spent</span>
+                  <span>{formatINR(b.remaining_amount)} left</span>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+
+      {(warningCount > 0 || exceededCount > 0) && (
+        <div className="db-widget__alert">
+          <AlertTriangle size={14} />
+          {exceededCount > 0
+            ? `${exceededCount} budget${exceededCount !== 1 ? 's' : ''} exceeded!`
+            : `${warningCount} budget${warningCount !== 1 ? 's' : ''} above 80%.`}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ── Savings Goals Widget ────────────────────────────────────────
+const ICON_EMOJI = {
+  'piggy-bank': '🐷', home: '🏠', car: '🚗', plane: '✈️',
+  graduation: '🎓', heart: '❤️', star: '⭐',
+}
+
+function GoalsWidget({ goalSummary }) {
+  const goals = goalSummary?.active_goals || []
+  const totalGoals = goalSummary?.total_goals || 0
+  const completedGoals = goalSummary?.completed_goals || 0
+
+  return (
+    <div className="db-widget">
+      <div className="db-widget__header">
+        <div>
+          <h3 className="db-widget__title">Savings Goals</h3>
+          <p className="db-widget__sub">
+            {completedGoals > 0
+              ? `${completedGoals} of ${totalGoals} goals completed`
+              : `${totalGoals} active goal${totalGoals !== 1 ? 's' : ''}`}
+          </p>
+        </div>
+        <Link to="/goals" className="btn btn-ghost btn-sm">
+          View All <ArrowRight size={14} />
+        </Link>
+      </div>
+
+      {goals.length === 0 ? (
+        <div className="db-widget__empty">
+          <Target size={28} style={{ opacity: 0.4 }} />
+          <p>No active savings goals.</p>
+          <Link to="/goals" className="btn btn-ghost btn-sm">
+            <Plus size={14} /> Create Goal
+          </Link>
+        </div>
+      ) : (
+        <div className="db-goals-list">
+          {goals.map((g) => {
+            const pct = Math.min(g.completion_percentage, 100)
+            const emoji = ICON_EMOJI[g.icon] || '⭐'
+            return (
+              <div key={g.id} className="db-goal-row">
+                <div className="db-goal-row__icon" style={{ background: `${g.color}22` }}>
+                  {emoji}
+                </div>
+                <div className="db-goal-row__body">
+                  <div className="db-goal-row__top">
+                    <span className="db-goal-row__title">{g.title}</span>
+                    <span className="db-goal-row__pct" style={{ color: g.color }}>{pct}%</span>
+                  </div>
+                  <div className="db-budget-progress">
+                    <div
+                      className="db-budget-progress__fill"
+                      style={{ width: `${pct}%`, background: g.color }}
+                    />
+                  </div>
+                  <div className="db-goal-row__meta">
+                    <span>{formatINR(g.current_amount)} / {formatINR(g.target_amount)}</span>
+                    <span>{g.days_remaining} days left</span>
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ── Main Dashboard ──────────────────────────────────────────────
 export default function DashboardPage() {
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -64,7 +221,6 @@ export default function DashboardPage() {
 
   const currency = user?.currency || "INR"
 
-  // Chart tooltips formatter
   const formatCurrencyTooltip = (value) => [`${currency} ${Number(value).toLocaleString()}`, ""]
 
   return (
@@ -153,11 +309,11 @@ export default function DashboardPage() {
               <AreaChart data={summary.daily_cash_flow}>
                 <defs>
                   <linearGradient id="incGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
+                    <stop offset="5%"  stopColor="#10b981" stopOpacity={0.4} />
                     <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="expGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#ef4444" stopOpacity={0.4} />
+                    <stop offset="5%"  stopColor="#ef4444" stopOpacity={0.4} />
                     <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
                   </linearGradient>
                 </defs>
@@ -166,7 +322,7 @@ export default function DashboardPage() {
                 <YAxis stroke="#9ca3af" fontSize={11} />
                 <Tooltip formatter={formatCurrencyTooltip} contentStyle={{ background: "#1f2937", border: "1px solid #374151" }} />
                 <Legend />
-                <Area type="monotone" dataKey="income" name="Income" stroke="#10b981" fillOpacity={1} fill="url(#incGrad)" />
+                <Area type="monotone" dataKey="income"  name="Income"  stroke="#10b981" fillOpacity={1} fill="url(#incGrad)" />
                 <Area type="monotone" dataKey="expense" name="Expense" stroke="#ef4444" fillOpacity={1} fill="url(#expGrad)" />
               </AreaChart>
             </ResponsiveContainer>
@@ -184,10 +340,8 @@ export default function DashboardPage() {
                   data={summary.expense_category_breakdown}
                   dataKey="amount"
                   nameKey="name"
-                  cx="50%"
-                  cy="50%"
-                  outerRadius={95}
-                  innerRadius={55}
+                  cx="50%" cy="50%"
+                  outerRadius={95} innerRadius={55}
                   paddingAngle={3}
                 >
                   {summary.expense_category_breakdown.map((entry, index) => (
@@ -216,8 +370,8 @@ export default function DashboardPage() {
                 <YAxis stroke="#9ca3af" fontSize={11} />
                 <Tooltip formatter={formatCurrencyTooltip} contentStyle={{ background: "#1f2937", border: "1px solid #374151" }} />
                 <Legend />
-                <Bar dataKey="income" name="Income" fill="#10b981" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="expense" name="Expense" fill="#ef4444" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="income"  name="Income"  fill="#10b981" radius={[4,4,0,0]} />
+                <Bar dataKey="expense" name="Expense" fill="#ef4444" radius={[4,4,0,0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : (
@@ -232,11 +386,7 @@ export default function DashboardPage() {
               <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.05rem", fontWeight: 700 }}>Recent Transactions</h3>
               <p style={{ fontSize: "0.82rem", color: "var(--color-text-muted)" }}>Last 5 entries</p>
             </div>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => navigate("/transactions")}
-            >
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate("/transactions")}>
               View All <ArrowRight size={14} />
             </button>
           </div>
@@ -271,6 +421,12 @@ export default function DashboardPage() {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Phase 5 — Budget & Goals Widgets */}
+      <div className="dashboard-phase5-grid">
+        <BudgetOverviewWidget budgetSummary={summary?.budget_summary} />
+        <GoalsWidget goalSummary={summary?.goal_summary} />
       </div>
     </div>
   )

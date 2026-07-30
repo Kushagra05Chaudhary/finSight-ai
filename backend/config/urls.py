@@ -13,7 +13,7 @@ from apps.reports.views import DashboardSummaryView
 
 def health_check(request):
     """Simple health-check endpoint."""
-    return JsonResponse({"status": "ok", "service": "FinSight AI Backend", "phase": 4})
+    return JsonResponse({"status": "ok", "service": "FinSight AI Backend", "phase": 5})
 
 
 urlpatterns = [
@@ -29,9 +29,13 @@ urlpatterns = [
     path("api/expenses/", include("apps.expenses.urls")),
     path("api/transactions/", include("apps.transactions.urls")),
 
-    # ── Phase 4 — Dashboard Summary & Reports ────────────────
+    # ── Phase 4 — Dashboard Summary & Reports ────────────────────────────
     path("api/dashboard/summary/", DashboardSummaryView.as_view(), name="dashboard-summary"),
     path("api/reports/", include("apps.reports.urls")),
+
+    # ── Phase 5 — Budgets & Savings Goals ──────────────────────────────
+    path("api/budgets/", include("apps.budgets.urls")),
+    path("api/goals/", include("apps.goals.urls")),
 ]
 
 # Serve media files in development

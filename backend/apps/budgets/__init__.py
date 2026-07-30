@@ -1,1 +1,1 @@
-"""Budgets app — Phase 1 stub."""
+default_app_config = "apps.budgets.apps.BudgetsConfig"

@@ -73,6 +73,68 @@ def calculate_percentage_change(current, previous):
     return round(float(change), 2)
 
 
+def _get_budget_summary_for_dashboard(user, month_date):
+    """
+    Returns top-3 budgets with their computed fields for the given month.
+    Imported lazily to avoid circular imports at module level.
+    """
+    try:
+        from apps.budgets.models import Budget
+        from apps.budgets.serializers import BudgetSerializer
+
+        budgets = Budget.objects.filter(
+            user=user, month=month_date
+        ).select_related("category").order_by("-category__name")[:3]
+
+        # Use a minimal request-like mock for serializer context
+        class _FakeRequest:
+            def __init__(self, u):
+                self.user = u
+
+        serializer = BudgetSerializer(
+            budgets, many=True, context={"request": _FakeRequest(user)}
+        )
+        data = serializer.data
+
+        warning_count = sum(1 for b in data if b["status"] in ("warning", "exceeded"))
+        exceeded_count = sum(1 for b in data if b["status"] == "exceeded")
+
+        return {
+            "top_budgets": list(data),
+            "warning_count": warning_count,
+            "exceeded_count": exceeded_count,
+        }
+    except Exception:
+        return {"top_budgets": [], "warning_count": 0, "exceeded_count": 0}
+
+
+def _get_goal_summary_for_dashboard(user):
+    """
+    Returns up to 3 active savings goals for the dashboard widget.
+    """
+    try:
+        from apps.goals.models import SavingsGoal
+        from apps.goals.serializers import SavingsGoalSerializer
+
+        all_goals = list(SavingsGoal.objects.filter(user=user))
+        active_goals = [g for g in all_goals if g.status == "active"][:3]
+
+        class _FakeRequest:
+            def __init__(self, u):
+                self.user = u
+
+        serializer = SavingsGoalSerializer(
+            active_goals, many=True, context={"request": _FakeRequest(user)}
+        )
+        return {
+            "active_goals": list(serializer.data),
+            "total_goals": len(all_goals),
+            "completed_goals": sum(1 for g in all_goals if g.status == "completed"),
+        }
+    except Exception:
+        return {"active_goals": [], "total_goals": 0, "completed_goals": 0}
+
+
 def get_dashboard_summary_data(user, period=None, start_date=None, end_date=None):
     """Calculates full dashboard summary metrics for a given user and period."""
     s_date, e_date, prev_s_date, prev_e_date = parse_period_dates(period, start_date, end_date)
@@ -174,6 +236,11 @@ def get_dashboard_summary_data(user, period=None, start_date=None, end_date=None
 
     monthly_trend = [monthly_map[k] for k in sorted(monthly_map.keys())]
 
+    # 8. Phase 5 — Budget & Goal summaries for dashboard widgets
+    current_month = s_date.replace(day=1)
+    budget_data = _get_budget_summary_for_dashboard(user, current_month)
+    goal_data = _get_goal_summary_for_dashboard(user)
+
     return {
         "period": period or "this_month",
         "start_date": str(s_date),
@@ -189,4 +256,7 @@ def get_dashboard_summary_data(user, period=None, start_date=None, end_date=None
         "expense_category_breakdown": expense_category_breakdown,
         "daily_cash_flow": daily_cash_flow,
         "monthly_trend": monthly_trend,
+        # Phase 5 additions
+        "budget_summary": budget_data,
+        "goal_summary": goal_data,
     }

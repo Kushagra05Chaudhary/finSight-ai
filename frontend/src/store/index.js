@@ -9,6 +9,8 @@ import incomeReducer from "./incomeSlice"
 import expenseReducer from "./expenseSlice"
 import transactionReducer from "./transactionSlice"
 import reportReducer from "./reportSlice"
+import budgetReducer from "./budgetSlice"
+import goalReducer from "./goalSlice"
 
 export const store = configureStore({
   reducer: {
@@ -18,6 +20,8 @@ export const store = configureStore({
     expenses: expenseReducer,
     transactions: transactionReducer,
     reports: reportReducer,
+    budgets: budgetReducer,
+    goals: goalReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
