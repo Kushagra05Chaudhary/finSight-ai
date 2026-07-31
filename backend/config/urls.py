@@ -44,6 +44,9 @@ urlpatterns = [
     # ── Phase 8 — AI Advisor & Receipt Scanner ────────────────────────
     path("api/ai/", include("apps.ai.urls")),
     path("api/receipts/", include("apps.receipts.urls")),
+    # ── Phase 9 — Admin Console, Feedback & System Analytics ──────────
+    path("api/admin/", include("apps.admin_panel.urls_admin")),
+    path("api/feedback/", include("apps.admin_panel.urls_feedback")),
 ]
 
 # Serve media files in development

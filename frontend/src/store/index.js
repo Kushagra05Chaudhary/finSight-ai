@@ -15,6 +15,7 @@ import billReducer from "./billSlice"
 import investmentReducer from "./investmentSlice"
 import aiReducer from "./aiSlice"
 import receiptReducer from "./receiptSlice"
+import adminReducer from "./adminSlice"
 
 export const store = configureStore({
   reducer: {
@@ -30,6 +31,7 @@ export const store = configureStore({
     investments: investmentReducer,
     ai: aiReducer,
     receipts: receiptReducer,
+    admin: adminReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

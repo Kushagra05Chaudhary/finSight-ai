@@ -28,6 +28,17 @@ import NetWorthPage            from '../pages/NetWorthPage'
 import AIAdvisorPage           from '../pages/AIAdvisorPage'
 import ReceiptsPage            from '../pages/ReceiptsPage'
 
+import AdminRoute              from './AdminRoute'
+import AdminLayout             from '../layouts/AdminLayout'
+import AdminOverviewPage       from '../pages/admin/AdminOverviewPage'
+import AdminUsersPage          from '../pages/admin/AdminUsersPage'
+import AdminCategoriesPage     from '../pages/admin/AdminCategoriesPage'
+import AdminFeedbackPage       from '../pages/admin/AdminFeedbackPage'
+import AdminAnalyticsPage      from '../pages/admin/AdminAnalyticsPage'
+import AdminAIUsagePage        from '../pages/admin/AdminAIUsagePage'
+import AdminReceiptUsagePage   from '../pages/admin/AdminReceiptUsagePage'
+import AdminAuditLogsPage      from '../pages/admin/AdminAuditLogsPage'
+
 export default function AppRoutes() {
   return (
     <Routes>
@@ -59,7 +70,20 @@ export default function AppRoutes() {
           <Route path="/receipts"     element={<ReceiptsPage />} />
           <Route path="/profile"      element={<ProfilePage />} />
           <Route path="/settings"     element={<SettingsPage />} />
+        </Route>
 
+        {/* ── Admin Console (Requires admin/staff role) ──────── */}
+        <Route element={<AdminRoute />}>
+          <Route element={<AdminLayout />}>
+            <Route path="/admin"               element={<AdminOverviewPage />} />
+            <Route path="/admin/users"         element={<AdminUsersPage />} />
+            <Route path="/admin/categories"    element={<AdminCategoriesPage />} />
+            <Route path="/admin/feedback"      element={<AdminFeedbackPage />} />
+            <Route path="/admin/analytics"     element={<AdminAnalyticsPage />} />
+            <Route path="/admin/ai-usage"      element={<AdminAIUsagePage />} />
+            <Route path="/admin/receipt-usage" element={<AdminReceiptUsagePage />} />
+            <Route path="/admin/audit-logs"    element={<AdminAuditLogsPage />} />
+          </Route>
         </Route>
       </Route>
 

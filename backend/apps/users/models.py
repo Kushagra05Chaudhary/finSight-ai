@@ -34,9 +34,19 @@ class User(AbstractBaseUser, PermissionsMixin):
         DARK   = "dark",   "Dark"
         SYSTEM = "system", "System"
 
+    class Role(models.TextChoices):
+        USER  = "user",  "User"
+        ADMIN = "admin", "Admin"
+
     # ── Core identity ──────────────────────────────────────────
     full_name = models.CharField(max_length=150, blank=False)
     email     = models.EmailField(unique=True)
+    role      = models.CharField(
+        max_length=10,
+        choices=Role.choices,
+        default=Role.USER,
+        help_text="User role: 'user' or 'admin'",
+    )
 
     # ── Profile ────────────────────────────────────────────────
     avatar   = models.ImageField(
@@ -82,6 +92,10 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self):
         return f"{self.full_name} <{self.email}>"
+
+    @property
+    def is_admin(self) -> bool:
+        return bool(self.is_staff or self.is_superuser or self.role == self.Role.ADMIN)
 
     def get_full_name(self):
         return self.full_name

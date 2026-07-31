@@ -57,6 +57,8 @@ class UserProfileSerializer(serializers.ModelSerializer):
             "currency",
             "timezone",
             "theme",
+            "role",
+            "is_staff",
             "is_active",
             "created_at",
             "updated_at",

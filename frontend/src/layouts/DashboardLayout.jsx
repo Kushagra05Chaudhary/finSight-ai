@@ -26,10 +26,13 @@ import {
   Landmark,
   Bot,
   Receipt,
+  Shield,
+  MessageSquare,
 } from 'lucide-react'
 
 
 import { logoutUser, fetchProfile, selectUser } from '../store/authSlice'
+import FeedbackModal from '../components/FeedbackModal'
 import './DashboardLayout.css'
 
 const NAV_ITEMS = [
@@ -56,38 +59,41 @@ export default function DashboardLayout() {
   const navigate  = useNavigate()
   const user      = useSelector(selectUser)
   const [open, setOpen] = useState(false)
+  const [feedbackOpen, setFeedbackOpen] = useState(false)
+
+  const isAdmin = user?.is_staff || user?.role === 'admin' || user?.is_superuser
 
   useEffect(() => {
-    if (!user) {
-      dispatch(fetchProfile())
-    }
-  }, [dispatch, user])
+    dispatch(fetchProfile())
+  }, [dispatch])
 
   const handleLogout = async () => {
     await dispatch(logoutUser())
-    navigate('/login', { replace: true })
+    navigate('/login')
   }
 
-  const avatarInitial = user?.full_name?.charAt(0).toUpperCase() ?? '?'
+  const avatarInitial = user?.full_name?.charAt(0).toUpperCase() ?? 'U'
 
   return (
     <div className={`dash-shell${open ? ' dash-shell--open' : ''}`}>
-      {/* ── Mobile overlay ─────────────────────────────── */}
+      {/* Mobile Backdrop */}
       {open && (
         <div className="dash-overlay" onClick={() => setOpen(false)} aria-hidden="true" />
       )}
 
-      {/* ── Sidebar ───────────────────────────────────── */}
+      {/* ── Sidebar Navigation ─────────────────────────── */}
       <aside className="dash-sidebar">
         <div className="dash-sidebar__inner">
+
           {/* Logo */}
           <div className="dash-sidebar__logo">
-            <div className="dash-logo-icon">
+            <div className="dash-logo-icon" aria-hidden="true">
               <TrendingUp size={20} color="#fff" />
             </div>
             <span className="dash-logo-text">
               FinSight <span>AI</span>
             </span>
+
             <button
               className="dash-sidebar__close"
               onClick={() => setOpen(false)}
@@ -97,8 +103,29 @@ export default function DashboardLayout() {
             </button>
           </div>
 
-          {/* Navigation */}
-          <nav className="dash-nav" aria-label="Main navigation">
+          {/* Nav List */}
+          <nav className="dash-nav" aria-label="Main Navigation">
+            {isAdmin && (
+              <NavLink
+                to="/admin"
+                className={({ isActive }) =>
+                  `dash-nav__item admin-sidebar-link${isActive ? ' dash-nav__item--active' : ''}`
+                }
+                onClick={() => setOpen(false)}
+                style={{
+                  background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.25) 0%, rgba(67, 56, 202, 0.2) 100%)',
+                  border: '1px solid rgba(99, 102, 241, 0.4)',
+                  color: '#818cf8',
+                  marginBottom: '10px',
+                  fontWeight: '600'
+                }}
+              >
+                <Shield size={18} className="dash-nav__icon" color="#818cf8" />
+                <span>Admin Console</span>
+                <ChevronRight size={14} className="dash-nav__arrow" />
+              </NavLink>
+            )}
+
             {NAV_ITEMS.map(({ to, icon: Icon, label }) => (
               <NavLink
                 key={to}
@@ -117,6 +144,15 @@ export default function DashboardLayout() {
 
           {/* User card + logout */}
           <div className="dash-sidebar__footer">
+            <button
+              className="dash-logout-btn"
+              style={{ marginBottom: '8px', background: '#1e293b', color: '#818cf8' }}
+              onClick={() => setFeedbackOpen(true)}
+            >
+              <MessageSquare size={16} />
+              <span>Help & Feedback</span>
+            </button>
+
             <div className="dash-user-card">
               <div className="dash-user-avatar" aria-hidden="true">
                 {user?.avatar_url
@@ -171,6 +207,8 @@ export default function DashboardLayout() {
           <Outlet />
         </main>
       </div>
+
+      <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
     </div>
   )
 }
