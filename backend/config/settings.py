@@ -21,12 +21,19 @@ env = environ.Env(
     DJANGO_DEBUG=(bool, True),
     DJANGO_ALLOWED_HOSTS=(list, ["localhost", "127.0.0.1"]),
     CORS_ALLOWED_ORIGINS=(list, ["http://localhost:5173"]),
+    POSTGRES_DB=(str, "finsight_db"),
+    POSTGRES_USER=(str, "finsight_user"),
+    POSTGRES_PASSWORD=(str, "finsight_pass"),
     POSTGRES_HOST=(str, "db"),
     POSTGRES_PORT=(int, 5432),
+    DJANGO_SECRET_KEY=(str, "django-insecure-development-key-change-me"),
 )
 
-# Read .env file if it exists (optional in production)
-environ.Env.read_env(os.path.join(BASE_DIR, ".env"))
+# Read .env file if it exists (check backend/.env then root .env)
+if os.path.exists(os.path.join(BASE_DIR, ".env")):
+    environ.Env.read_env(os.path.join(BASE_DIR, ".env"))
+elif os.path.exists(os.path.join(BASE_DIR.parent, ".env")):
+    environ.Env.read_env(os.path.join(BASE_DIR.parent, ".env"))
 
 # ──────────────────────────────────────────────────────────────
 # Security
@@ -64,6 +71,7 @@ LOCAL_APPS = [
     "apps.budgets",
     "apps.goals",
     "apps.bills",
+    "apps.investments",
     "apps.reports",
     "apps.notifications",
 ]
@@ -113,19 +121,25 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# ──────────────────────────────────────────────────────────────
-# Database — PostgreSQL
-# ──────────────────────────────────────────────────────────────
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": env("POSTGRES_DB"),
-        "USER": env("POSTGRES_USER"),
-        "PASSWORD": env("POSTGRES_PASSWORD"),
-        "HOST": env("POSTGRES_HOST"),
-        "PORT": env.int("POSTGRES_PORT"),
+import sys
+if "test" in sys.argv:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": ":memory:",
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": env("POSTGRES_DB"),
+            "USER": env("POSTGRES_USER"),
+            "PASSWORD": env("POSTGRES_PASSWORD"),
+            "HOST": env("POSTGRES_HOST"),
+            "PORT": env.int("POSTGRES_PORT"),
+        }
+    }
 
 # ──────────────────────────────────────────────────────────────
 # Password Validation

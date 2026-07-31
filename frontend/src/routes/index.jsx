@@ -23,6 +23,8 @@ import ReportsPage             from '../pages/ReportsPage'
 import BudgetsPage             from '../pages/BudgetsPage'
 import GoalsPage               from '../pages/GoalsPage'
 import BillsPage               from '../pages/BillsPage'
+import InvestmentsPage         from '../pages/InvestmentsPage'
+import NetWorthPage            from '../pages/NetWorthPage'
 
 export default function AppRoutes() {
   return (
@@ -49,6 +51,8 @@ export default function AppRoutes() {
           <Route path="/budgets"      element={<BudgetsPage />} />
           <Route path="/goals"        element={<GoalsPage />} />
           <Route path="/bills"        element={<BillsPage />} />
+          <Route path="/investments"  element={<InvestmentsPage />} />
+          <Route path="/net-worth"    element={<NetWorthPage />} />
           <Route path="/profile"      element={<ProfilePage />} />
           <Route path="/settings"     element={<SettingsPage />} />
 

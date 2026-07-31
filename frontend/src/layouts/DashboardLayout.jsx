@@ -22,6 +22,8 @@ import {
   ChevronRight,
   Wallet,
   Target,
+  PieChart,
+  Landmark,
 } from 'lucide-react'
 
 
@@ -36,6 +38,8 @@ const NAV_ITEMS = [
   { to: '/categories',   icon: Tag,             label: 'Categories'   },
   { to: '/budgets',      icon: Wallet,          label: 'Budgets'      },
   { to: '/goals',        icon: Target,          label: 'Savings Goals'},
+  { to: '/investments',  icon: PieChart,        label: 'Investments'  },
+  { to: '/net-worth',    icon: Landmark,        label: 'Net Worth'    },
   { to: '/reports',      icon: BarChart3,       label: 'Reports'      },
   { to: '/bills',        icon: BellRing,        label: 'Bills'        },
   { to: '/profile',      icon: User,            label: 'Profile'      },

@@ -9,11 +9,12 @@ from django.urls import path, include
 from django.http import JsonResponse
 
 from apps.reports.views import DashboardSummaryView
+from apps.investments.views import NetWorthView
 
 
 def health_check(request):
     """Simple health-check endpoint."""
-    return JsonResponse({"status": "ok", "service": "FinSight AI Backend", "phase": 5})
+    return JsonResponse({"status": "ok", "service": "FinSight AI Backend", "phase": 7})
 
 
 urlpatterns = [
@@ -37,6 +38,9 @@ urlpatterns = [
     path("api/goals/", include("apps.goals.urls")),
     # ── Phase 6 — Bills & Recurring Payments ──────────────────────────
     path("api/bills/", include("apps.bills.urls")),
+    # ── Phase 7 — Investments & Net Worth ─────────────────────────────
+    path("api/investments/", include("apps.investments.urls")),
+    path("api/net-worth/", NetWorthView.as_view(), name="net-worth"),
 ]
 
 # Serve media files in development

@@ -136,6 +136,63 @@ def _get_goal_summary_for_dashboard(user):
         return {"active_goals": [], "total_goals": 0, "completed_goals": 0}
 
 
+def _get_investment_and_net_worth_for_dashboard(user):
+    """
+    Returns investment and net worth summaries for dashboard widgets.
+    """
+    try:
+        from apps.investments.services import (
+            get_investment_summary,
+            get_asset_allocation,
+            calculate_net_worth,
+        )
+        from apps.investments.models import PortfolioSnapshot
+
+        inv_summary = get_investment_summary(user)
+        allocation = get_asset_allocation(user)
+        nw_data = calculate_net_worth(user)
+
+        snapshots = (
+            PortfolioSnapshot.objects.filter(user=user)
+            .order_by("-snapshot_date")[:10]
+        )
+        growth_preview = [
+            {"snapshot_date": str(s.snapshot_date), "total_portfolio_value": float(s.total_value)}
+            for s in reversed(list(snapshots))
+        ]
+
+        return {
+            "investment_summary": inv_summary,
+            "investment_profit_loss": inv_summary["total_profit_loss"],
+            "net_worth_amount": nw_data["net_worth"],
+            "net_worth_summary": nw_data,
+            "investment_allocation_preview": allocation[:5],
+            "portfolio_growth_preview": growth_preview,
+        }
+    except Exception:
+        return {
+            "investment_summary": {
+                "total_invested_amount": 0.0,
+                "total_current_value": 0.0,
+                "total_profit_loss": 0.0,
+                "total_return_percentage": 0.0,
+                "total_investments": 0,
+            },
+            "investment_profit_loss": 0.0,
+            "net_worth_amount": 0.0,
+            "net_worth_summary": {
+                "net_worth": 0.0,
+                "cash_balance": 0.0,
+                "savings_goals_balance": 0.0,
+                "investment_value": 0.0,
+                "liabilities": 0.0,
+                "breakdown": {"cash_balance": 0.0, "savings": 0.0, "investments": 0.0, "liabilities": 0.0},
+            },
+            "investment_allocation_preview": [],
+            "portfolio_growth_preview": [],
+        }
+
+
 def get_dashboard_summary_data(user, period=None, start_date=None, end_date=None):
     """Calculates full dashboard summary metrics for a given user and period."""
     s_date, e_date, prev_s_date, prev_e_date = parse_period_dates(period, start_date, end_date)
@@ -174,10 +231,13 @@ def get_dashboard_summary_data(user, period=None, start_date=None, end_date=None
         for tx in recent_qs
     ]
 
-    upcoming_bills = [
-        {"id": bill.id, "title": bill.title, "amount": float(bill.amount), "due_date": str(bill.due_date), "category_name": bill.category.name}
-        for bill in Bill.objects.filter(user=user, is_active=True, due_date__gte=tz.localdate()).select_related("category")[:5]
-    ]
+    try:
+        upcoming_bills = [
+            {"id": bill.id, "title": bill.title, "amount": float(bill.amount), "due_date": str(bill.due_date), "category_name": bill.category.name if bill.category else "Uncategorised"}
+            for bill in Bill.objects.filter(user=user, is_active=True, due_date__gte=tz.localdate()).select_related("category")[:5]
+        ]
+    except Exception:
+        upcoming_bills = []
 
     # 5. Expense Category Breakdown
     cat_qs = (
@@ -247,7 +307,10 @@ def get_dashboard_summary_data(user, period=None, start_date=None, end_date=None
     budget_data = _get_budget_summary_for_dashboard(user, current_month)
     goal_data = _get_goal_summary_for_dashboard(user)
 
-    return {
+    # 9. Phase 7 — Investment & Net Worth summaries for dashboard
+    inv_nw_data = _get_investment_and_net_worth_for_dashboard(user)
+
+    res = {
         "period": period or "this_month",
         "start_date": str(s_date),
         "end_date": str(e_date),
@@ -267,3 +330,8 @@ def get_dashboard_summary_data(user, period=None, start_date=None, end_date=None
         "budget_summary": budget_data,
         "goal_summary": goal_data,
     }
+
+    # Merge Phase 7 data into summary dictionary
+    res.update(inv_nw_data)
+    return res
+

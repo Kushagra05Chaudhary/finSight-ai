@@ -195,6 +195,99 @@ function GoalsWidget({ goalSummary }) {
   )
 }
 
+// ── Investment Widget ───────────────────────────────────────────
+function InvestmentOverviewWidget({ investmentSummary, allocationPreview }) {
+  const navigate = useNavigate()
+  const totalVal = investmentSummary?.total_current_value || 0
+  const totalInv = investmentSummary?.total_invested_amount || 0
+  const pl = investmentSummary?.total_profit_loss || 0
+  const retPct = investmentSummary?.total_return_percentage || 0
+
+  return (
+    <div className="db-widget">
+      <div className="db-widget__header">
+        <div>
+          <h3 className="db-widget__title">Investment Portfolio</h3>
+          <p className="db-widget__sub">
+            Valuation: {formatINR(totalVal)} ({retPct >= 0 ? '+' : ''}{retPct}%)
+          </p>
+        </div>
+        <button className="btn btn-ghost btn-sm" onClick={() => navigate('/investments')}>
+          Manage <ArrowRight size={14} />
+        </button>
+      </div>
+
+      {investmentSummary?.total_investments === 0 ? (
+        <div className="db-widget__empty">
+          <TrendingUp size={28} style={{ opacity: 0.4 }} />
+          <p>No investments tracked yet.</p>
+          <button className="btn btn-ghost btn-sm" onClick={() => navigate('/investments')}>
+            <Plus size={14} /> Add Investment
+          </button>
+        </div>
+      ) : (
+        <div className="db-inv-overview">
+          <div className="db-inv-stats">
+            <div>
+              <span className="db-inv-stat-label">Invested</span>
+              <span className="db-inv-stat-val">{formatINR(totalInv)}</span>
+            </div>
+            <div>
+              <span className="db-inv-stat-label">Profit / Loss</span>
+              <span className={`db-inv-stat-val ${pl >= 0 ? 'db-inv-pos' : 'db-inv-neg'}`}>
+                {pl >= 0 ? '+' : ''}{formatINR(pl)}
+              </span>
+            </div>
+          </div>
+          {allocationPreview?.length > 0 && (
+            <div className="db-inv-alloc-list">
+              {allocationPreview.slice(0, 3).map((item) => (
+                <div key={item.asset_type} className="db-inv-alloc-item">
+                  <span>{item.asset_type_label}</span>
+                  <strong>{formatINR(item.current_value)} ({item.allocation_percentage}%)</strong>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ── Net Worth Widget ───────────────────────────────────────────
+function NetWorthWidget({ netWorthAmount, netWorthSummary }) {
+  const navigate = useNavigate()
+  return (
+    <div className="db-widget">
+      <div className="db-widget__header">
+        <div>
+          <h3 className="db-widget__title">Net Worth</h3>
+          <p className="db-widget__sub">Assets minus liabilities</p>
+        </div>
+        <button className="btn btn-ghost btn-sm" onClick={() => navigate('/net-worth')}>
+          Breakdown <ArrowRight size={14} />
+        </button>
+      </div>
+      <div style={{ padding: '0.25rem 0' }}>
+        <div style={{ fontSize: '1.75rem', fontWeight: 800, color: (netWorthAmount || 0) >= 0 ? '#10b981' : '#ef4444' }}>
+          {formatINR(netWorthAmount || 0)}
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginTop: '0.75rem', fontSize: '0.82rem' }}>
+          <div>
+            <span style={{ color: 'var(--color-text-muted)', display: 'block' }}>Cash + Savings</span>
+            <strong>{formatINR((netWorthSummary?.cash_balance || 0) + (netWorthSummary?.savings_goals_balance || 0))}</strong>
+          </div>
+          <div>
+            <span style={{ color: 'var(--color-text-muted)', display: 'block' }}>Investments</span>
+            <strong>{formatINR(netWorthSummary?.investment_value || 0)}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // ── Main Dashboard ──────────────────────────────────────────────
 export default function DashboardPage() {
   const dispatch = useDispatch()
@@ -243,6 +336,9 @@ export default function DashboardPage() {
             endDate={endDate}
             setEndDate={setEndDate}
           />
+          <button type="button" className="btn btn-ghost btn-icon" onClick={loadData} title="Refresh Dashboard">
+            <RefreshCw size={16} className={loadingSummary ? "spin" : ""} />
+          </button>
           <button type="button" className="btn btn-primary" onClick={() => navigate("/expenses")}>
             <Plus size={18} />
             <span>Add Transaction</span>
@@ -262,16 +358,24 @@ export default function DashboardPage() {
 
       {/* Skeleton / Metric Cards */}
       {loadingSummary && !summary ? (
-        <SkeletonLoader count={4} height={120} />
+        <SkeletonLoader count={5} height={120} />
       ) : (
         <div className="stat-cards-grid">
+          <StatCard
+            title="Net Worth"
+            amount={summary?.net_worth_amount || 0}
+            currency={currency}
+            icon={TrendingUp}
+            color="accent"
+            subtitle="Total net worth"
+          />
           <StatCard
             title="Current Balance"
             amount={summary?.current_balance || 0}
             currency={currency}
             icon={Wallet}
             color="info"
-            subtitle="All-time net balance"
+            subtitle="All-time net cash"
           />
           <StatCard
             title="Period Income"
@@ -294,8 +398,8 @@ export default function DashboardPage() {
             amount={summary?.savings || 0}
             currency={currency}
             icon={PiggyBank}
-            color="brand"
-            subtitle={`Savings Rate: ${summary?.savings_rate || 0}%`}
+            color={summary?.savings >= 0 ? "accent" : "danger"}
+            subtitle={`Rate: ${summary?.savings_rate || 0}%`}
           />
         </div>
       )}
@@ -303,7 +407,7 @@ export default function DashboardPage() {
       {/* Main Charts Row */}
       <div className="dashboard-charts-grid">
         {/* Cash Flow Timeseries */}
-        <ChartCard title="Daily Cash Flow" subtitle="Income vs Expense over time">
+        <ChartCard title="Daily Cash Flow" subtitle="Income vs Expense per day">
           {summary?.daily_cash_flow?.length > 0 ? (
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={summary.daily_cash_flow}>
@@ -332,7 +436,7 @@ export default function DashboardPage() {
         </ChartCard>
 
         {/* Expense Category Breakdown */}
-        <ChartCard title="Expense Breakdown" subtitle="Spending by category">
+        <ChartCard title="Expense Categories" subtitle="By percentage of period total">
           {summary?.expense_category_breakdown?.length > 0 ? (
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -341,11 +445,11 @@ export default function DashboardPage() {
                   dataKey="amount"
                   nameKey="name"
                   cx="50%" cy="50%"
-                  outerRadius={95} innerRadius={55}
+                  innerRadius={50} outerRadius={80}
                   paddingAngle={3}
                 >
                   {summary.expense_category_breakdown.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color || "#6b7280"} />
+                    <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>
                 <Tooltip formatter={formatCurrencyTooltip} contentStyle={{ background: "#1f2937", border: "1px solid #374151" }} />
@@ -423,8 +527,16 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Phase 5 — Budget & Goals Widgets */}
+      {/* Phase 5 & 7 Widgets Grid */}
       <div className="dashboard-phase5-grid">
+        <InvestmentOverviewWidget
+          investmentSummary={summary?.investment_summary}
+          allocationPreview={summary?.investment_allocation_preview}
+        />
+        <NetWorthWidget
+          netWorthAmount={summary?.net_worth_amount}
+          netWorthSummary={summary?.net_worth_summary}
+        />
         <BudgetOverviewWidget budgetSummary={summary?.budget_summary} />
         <GoalsWidget goalSummary={summary?.goal_summary} />
       </div>

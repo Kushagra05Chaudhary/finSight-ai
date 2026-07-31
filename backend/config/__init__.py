@@ -1,4 +1,7 @@
 # config package
-from .celery import app as celery_app
+try:
+    from .celery import app as celery_app
+    __all__ = ('celery_app',)
+except ImportError:
+    __all__ = ()
 
-__all__ = ('celery_app',)
