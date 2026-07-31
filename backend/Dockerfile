@@ -1,5 +1,5 @@
 # ======================================================
-# FinSight AI Backend — Dockerfile
+# FinSight AI Backend — Production Ready Dockerfile
 # ======================================================
 FROM python:3.12-slim
 
@@ -18,18 +18,25 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
+# Create non-root user
+RUN adduser --disabled-password --gecos "" appuser
+
 # Install Python dependencies
 COPY requirements/base.txt /app/requirements/base.txt
 RUN pip install --upgrade pip && \
     pip install -r /app/requirements/base.txt
 
-# Copy the entrypoint script and make it executable
-COPY entrypoint.sh /app/entrypoint.sh
-RUN chmod +x /app/entrypoint.sh
-
-# Copy the rest of the application code
+# Copy application code and entrypoint
 COPY . /app/
+RUN chmod +x /app/entrypoint.sh && \
+    mkdir -p /app/staticfiles /app/media && \
+    chown -R appuser:appuser /app
+
+USER appuser
 
 EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD curl -f http://localhost:8000/api/health/ || exit 1
 
 ENTRYPOINT ["/app/entrypoint.sh"]

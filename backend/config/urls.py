@@ -7,6 +7,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path, include
 from django.http import JsonResponse
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from apps.reports.views import DashboardSummaryView
 from apps.investments.views import NetWorthView
@@ -14,12 +15,16 @@ from apps.investments.views import NetWorthView
 
 def health_check(request):
     """Simple health-check endpoint."""
-    return JsonResponse({"status": "ok", "service": "FinSight AI Backend", "phase": 7})
+    return JsonResponse({"status": "ok", "service": "FinSight AI Backend", "version": "1.0.0"})
 
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health/", health_check, name="health-check"),
+
+    # ── OpenAPI 3.0 & Swagger UI ────────────────────────────────
+    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+    path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
 
     # ── Phase 2 — Authentication & User Profile ──────────────
     path("api/auth/", include("apps.authentication.urls")),

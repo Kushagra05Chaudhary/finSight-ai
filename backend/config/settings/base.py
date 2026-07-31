@@ -1,26 +1,27 @@
 """
-FinSight AI — Django Settings
-Reads all sensitive config from environment variables via django-environ.
+FinSight AI — Base Django Settings
+Shared application configuration across development and production environments.
 """
 
 import os
 from pathlib import Path
 from datetime import timedelta
-
+import sys
 import environ
 
 # ──────────────────────────────────────────────────────────────
 # Base Paths
 # ──────────────────────────────────────────────────────────────
-BASE_DIR = Path(__file__).resolve().parent.parent
+# BASE_DIR points to backend/ directory
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 # ──────────────────────────────────────────────────────────────
-# Environment — read from .env file if present
+# Environment Loader
 # ──────────────────────────────────────────────────────────────
 env = environ.Env(
     DJANGO_DEBUG=(bool, True),
-    DJANGO_ALLOWED_HOSTS=(list, ["localhost", "127.0.0.1"]),
-    CORS_ALLOWED_ORIGINS=(list, ["http://localhost:5173"]),
+    DJANGO_ALLOWED_HOSTS=(list, ["localhost", "127.0.0.1", "0.0.0.0"]),
+    CORS_ALLOWED_ORIGINS=(list, ["http://localhost:5173", "http://127.0.0.1:5173"]),
     POSTGRES_DB=(str, "finsight_db"),
     POSTGRES_USER=(str, "finsight_user"),
     POSTGRES_PASSWORD=(str, "finsight_pass"),
@@ -29,21 +30,19 @@ env = environ.Env(
     DJANGO_SECRET_KEY=(str, "django-insecure-development-key-change-me"),
 )
 
-# Read .env file if it exists (check backend/.env then root .env)
+# Read .env file if present
 if os.path.exists(os.path.join(BASE_DIR, ".env")):
     environ.Env.read_env(os.path.join(BASE_DIR, ".env"))
 elif os.path.exists(os.path.join(BASE_DIR.parent, ".env")):
     environ.Env.read_env(os.path.join(BASE_DIR.parent, ".env"))
 
-# ──────────────────────────────────────────────────────────────
-# Security
-# ──────────────────────────────────────────────────────────────
+# Core Security & Debug
 SECRET_KEY = env("DJANGO_SECRET_KEY")
 DEBUG = env("DJANGO_DEBUG")
 ALLOWED_HOSTS = env("DJANGO_ALLOWED_HOSTS")
 
 # ──────────────────────────────────────────────────────────────
-# Application Definition
+# Apps Definition
 # ──────────────────────────────────────────────────────────────
 DJANGO_APPS = [
     "django.contrib.admin",
@@ -59,6 +58,7 @@ THIRD_PARTY_APPS = [
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
+    "drf_spectacular",
 ]
 
 LOCAL_APPS = [
@@ -81,9 +81,6 @@ LOCAL_APPS = [
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
-# ──────────────────────────────────────────────────────────────
-# Custom User Model
-# ──────────────────────────────────────────────────────────────
 AUTH_USER_MODEL = "users.User"
 
 # ──────────────────────────────────────────────────────────────
@@ -92,7 +89,7 @@ AUTH_USER_MODEL = "users.User"
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
-    "corsheaders.middleware.CorsMiddleware",  # Must be before CommonMiddleware
+    "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -124,7 +121,9 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-import sys
+# ──────────────────────────────────────────────────────────────
+# Database Configuration
+# ──────────────────────────────────────────────────────────────
 if "test" in sys.argv:
     DATABASES = {
         "default": {
@@ -154,22 +153,18 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-# ──────────────────────────────────────────────────────────────
-# Internationalisation
-# ──────────────────────────────────────────────────────────────
+# Internationalization
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
 
-# Celery / Redis — background bill-reminder processing.
+# Celery & Redis
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="redis://redis:6379/0")
 CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND", default="redis://redis:6379/0")
 CELERY_BEAT_SCHEDULE = {"due-bill-reminders": {"task": "apps.bills.tasks.create_due_bill_reminders", "schedule": 3600}}
 
-# ──────────────────────────────────────────────────────────────
 # Static & Media Files
-# ──────────────────────────────────────────────────────────────
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
@@ -178,9 +173,6 @@ STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-# ──────────────────────────────────────────────────────────────
-# Default Primary Key Field
-# ──────────────────────────────────────────────────────────────
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # ──────────────────────────────────────────────────────────────
@@ -202,32 +194,47 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
+    "EXCEPTION_HANDLER": "config.exceptions.custom_exception_handler",
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "100/day",
+        "user": "1000/day",
+    },
 }
 
 # ──────────────────────────────────────────────────────────────
-# JWT — djangorestframework-simplejwt
+# OpenAPI / Swagger Specification (`drf-spectacular`)
 # ──────────────────────────────────────────────────────────────
+SPECTACULAR_SETTINGS = {
+    "TITLE": "FinSight AI API Documentation",
+    "DESCRIPTION": "Comprehensive REST API for personal finance management, AI financial advising, receipt scanning, and platform administration.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SCHEMA_PATH_PREFIX": "/api/",
+}
+
+# Simple JWT Configuration
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     "ROTATE_REFRESH_TOKENS": True,
     "BLACKLIST_AFTER_ROTATION": True,
     "UPDATE_LAST_LOGIN": True,
-
     "ALGORITHM": "HS256",
     "SIGNING_KEY": SECRET_KEY,
-
     "AUTH_HEADER_TYPES": ("Bearer",),
     "AUTH_HEADER_NAME": "HTTP_AUTHORIZATION",
     "USER_ID_FIELD": "id",
     "USER_ID_CLAIM": "user_id",
-
     "TOKEN_OBTAIN_SERIALIZER": "apps.authentication.serializers.CustomTokenObtainPairSerializer",
 }
 
-# ──────────────────────────────────────────────────────────────
-# CORS — django-cors-headers
-# ──────────────────────────────────────────────────────────────
+# CORS Configuration
 CORS_ALLOWED_ORIGINS = env("CORS_ALLOWED_ORIGINS")
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_HEADERS = [
@@ -242,9 +249,7 @@ CORS_ALLOW_HEADERS = [
     "x-requested-with",
 ]
 
-# ──────────────────────────────────────────────────────────────
-# AI / OCR Settings
-# ──────────────────────────────────────────────────────────────
+# AI & OCR Settings
 AI_ENABLED = env.bool("AI_ENABLED", default=False)
 OPENAI_API_KEY = env("OPENAI_API_KEY", default="")
 OPENAI_BASE_URL = env("OPENAI_BASE_URL", default="https://api.openai.com/v1")
@@ -253,9 +258,7 @@ OPENAI_MODEL = env("OPENAI_MODEL", default="gpt-4o-mini")
 OCR_PROVIDER = env("OCR_PROVIDER", default="")
 OCR_API_KEY = env("OCR_API_KEY", default="")
 
-# ──────────────────────────────────────────────────────────────
-# Cache — used by django-ratelimit
-# ──────────────────────────────────────────────────────────────
+# Rate-limit Cache
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
@@ -263,9 +266,7 @@ CACHES = {
     }
 }
 
-# ──────────────────────────────────────────────────────────────
 # Logging
-# ──────────────────────────────────────────────────────────────
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
