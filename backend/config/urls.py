@@ -37,6 +37,9 @@ urlpatterns = [
     path("api/goals/", include("apps.goals.urls")),
     # ── Phase 6 — Bills & Recurring Payments ──────────────────────────
     path("api/bills/", include("apps.bills.urls")),
+    # ── Phase 8 — AI Advisor & Receipt Scanner ────────────────────────
+    path("api/ai/", include("apps.ai.urls")),
+    path("api/receipts/", include("apps.receipts.urls")),
 ]
 
 # Serve media files in development

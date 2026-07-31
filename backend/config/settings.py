@@ -57,10 +57,12 @@ THIRD_PARTY_APPS = [
 LOCAL_APPS = [
     "apps.users",           # Custom User model — must come first
     "apps.authentication",
+    "apps.ai",
     "apps.categories",
     "apps.expenses",
     "apps.income",
     "apps.transactions",
+    "apps.receipts",
     "apps.budgets",
     "apps.goals",
     "apps.bills",
@@ -224,6 +226,17 @@ CORS_ALLOW_HEADERS = [
     "x-csrftoken",
     "x-requested-with",
 ]
+
+# ──────────────────────────────────────────────────────────────
+# AI / OCR Settings
+# ──────────────────────────────────────────────────────────────
+AI_ENABLED = env.bool("AI_ENABLED", default=False)
+OPENAI_API_KEY = env("OPENAI_API_KEY", default="")
+OPENAI_BASE_URL = env("OPENAI_BASE_URL", default="https://api.openai.com/v1")
+OPENAI_MODEL = env("OPENAI_MODEL", default="gpt-4o-mini")
+
+OCR_PROVIDER = env("OCR_PROVIDER", default="")
+OCR_API_KEY = env("OCR_API_KEY", default="")
 
 # ──────────────────────────────────────────────────────────────
 # Cache — used by django-ratelimit

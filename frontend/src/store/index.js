@@ -12,6 +12,8 @@ import reportReducer from "./reportSlice"
 import budgetReducer from "./budgetSlice"
 import goalReducer from "./goalSlice"
 import billReducer from "./billSlice"
+import aiReducer from "./aiSlice"
+import receiptReducer from "./receiptSlice"
 
 export const store = configureStore({
   reducer: {
@@ -24,6 +26,8 @@ export const store = configureStore({
     budgets: budgetReducer,
     goals: goalReducer,
     bills: billReducer,
+    ai: aiReducer,
+    receipts: receiptReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
@@ -35,6 +39,8 @@ export const store = configureStore({
           "expenses/createExpense/fulfilled",
           "expenses/updateExpense/pending",
           "expenses/updateExpense/fulfilled",
+          "receipts/uploadReceipt/pending",
+          "receipts/uploadReceipt/fulfilled",
         ],
       },
     }),
