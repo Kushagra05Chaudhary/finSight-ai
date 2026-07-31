@@ -143,6 +143,11 @@ TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
 
+# Celery / Redis — background bill-reminder processing.
+CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="redis://redis:6379/0")
+CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND", default="redis://redis:6379/0")
+CELERY_BEAT_SCHEDULE = {"due-bill-reminders": {"task": "apps.bills.tasks.create_due_bill_reminders", "schedule": 3600}}
+
 # ──────────────────────────────────────────────────────────────
 # Static & Media Files
 # ──────────────────────────────────────────────────────────────

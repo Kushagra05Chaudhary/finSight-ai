@@ -84,6 +84,45 @@ services:
     networks:
       - finsight_network
 
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks:
+      - finsight_network
+
+  celery:
+    build:
+      context: ./backend
+    entrypoint: []
+    command: celery -A config worker -l info
+    env_file:
+      - .env
+      - ./backend/.env
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - finsight_network
+
+  celery-beat:
+    build:
+      context: ./backend
+    entrypoint: []
+    command: celery -A config beat -l info
+    env_file:
+      - .env
+      - ./backend/.env
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - redis
+    networks:
+      - finsight_network
+
 # ──────────────────────────────────────────────────
 # Named Volumes
 # ──────────────────────────────────────────────────

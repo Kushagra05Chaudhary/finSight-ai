@@ -32,10 +32,11 @@ urlpatterns = [
     # ── Phase 4 — Dashboard Summary & Reports ────────────────────────────
     path("api/dashboard/summary/", DashboardSummaryView.as_view(), name="dashboard-summary"),
     path("api/reports/", include("apps.reports.urls")),
-
     # ── Phase 5 — Budgets & Savings Goals ──────────────────────────────
     path("api/budgets/", include("apps.budgets.urls")),
     path("api/goals/", include("apps.goals.urls")),
+    # ── Phase 6 — Bills & Recurring Payments ──────────────────────────
+    path("api/bills/", include("apps.bills.urls")),
 ]
 
 # Serve media files in development

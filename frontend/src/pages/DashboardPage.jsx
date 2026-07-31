@@ -428,6 +428,11 @@ export default function DashboardPage() {
         <BudgetOverviewWidget budgetSummary={summary?.budget_summary} />
         <GoalsWidget goalSummary={summary?.goal_summary} />
       </div>
+
+      <div className="recent-tx-card">
+        <div className="recent-tx-card__header"><div><h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.05rem", fontWeight: 700 }}>Upcoming bills</h3><p style={{ fontSize: "0.82rem", color: "var(--color-text-muted)" }}>Your next scheduled payments</p></div><button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('/bills')}>Manage bills <ArrowRight size={14}/></button></div>
+        {summary?.upcoming_bills?.length ? <div className="recent-tx-list">{summary.upcoming_bills.map((bill) => <div key={bill.id} className="recent-tx-item"><div className="recent-tx-item__pill">{bill.category_name}</div><div className="recent-tx-item__details"><span className="recent-tx-item__title">{bill.title}</span><span className="recent-tx-item__date">Due {bill.due_date}</span></div><span className="recent-tx-item__amount recent-tx-item__amount--expense">{currency} {Number(bill.amount).toLocaleString()}</span></div>)}</div> : <p style={{ color: "var(--color-text-muted)", padding: "var(--space-4) 0" }}>No upcoming bills.</p>}
+      </div>
     </div>
   )
 }

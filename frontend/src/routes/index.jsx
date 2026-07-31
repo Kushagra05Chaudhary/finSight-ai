@@ -22,7 +22,7 @@ import CategoriesPage          from '../pages/CategoriesPage'
 import ReportsPage             from '../pages/ReportsPage'
 import BudgetsPage             from '../pages/BudgetsPage'
 import GoalsPage               from '../pages/GoalsPage'
-
+import BillsPage               from '../pages/BillsPage'
 
 export default function AppRoutes() {
   return (
@@ -48,6 +48,7 @@ export default function AppRoutes() {
           <Route path="/reports"      element={<ReportsPage />} />
           <Route path="/budgets"      element={<BudgetsPage />} />
           <Route path="/goals"        element={<GoalsPage />} />
+          <Route path="/bills"        element={<BillsPage />} />
           <Route path="/profile"      element={<ProfilePage />} />
           <Route path="/settings"     element={<SettingsPage />} />
 

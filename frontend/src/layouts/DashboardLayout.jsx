@@ -13,6 +13,7 @@ import {
   CreditCard,
   Tag,
   BarChart3,
+  BellRing,
   User,
   Settings,
   LogOut,
@@ -36,6 +37,7 @@ const NAV_ITEMS = [
   { to: '/budgets',      icon: Wallet,          label: 'Budgets'      },
   { to: '/goals',        icon: Target,          label: 'Savings Goals'},
   { to: '/reports',      icon: BarChart3,       label: 'Reports'      },
+  { to: '/bills',        icon: BellRing,        label: 'Bills'        },
   { to: '/profile',      icon: User,            label: 'Profile'      },
   { to: '/settings',     icon: Settings,        label: 'Settings'     },
 ]

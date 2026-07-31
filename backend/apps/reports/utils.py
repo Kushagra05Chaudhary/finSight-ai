@@ -12,6 +12,7 @@ from django.utils import timezone as tz
 from apps.income.models import Income
 from apps.expenses.models import Expense
 from apps.transactions.models import Transaction
+from apps.bills.models import Bill
 
 
 def parse_period_dates(period=None, start_date=None, end_date=None):
@@ -173,6 +174,11 @@ def get_dashboard_summary_data(user, period=None, start_date=None, end_date=None
         for tx in recent_qs
     ]
 
+    upcoming_bills = [
+        {"id": bill.id, "title": bill.title, "amount": float(bill.amount), "due_date": str(bill.due_date), "category_name": bill.category.name}
+        for bill in Bill.objects.filter(user=user, is_active=True, due_date__gte=tz.localdate()).select_related("category")[:5]
+    ]
+
     # 5. Expense Category Breakdown
     cat_qs = (
         Expense.objects.filter(user=user, date__gte=s_date, date__lte=e_date)
@@ -253,6 +259,7 @@ def get_dashboard_summary_data(user, period=None, start_date=None, end_date=None
         "income_change_pct": income_change_pct,
         "expense_change_pct": expense_change_pct,
         "recent_transactions": recent_transactions,
+        "upcoming_bills": upcoming_bills,
         "expense_category_breakdown": expense_category_breakdown,
         "daily_cash_flow": daily_cash_flow,
         "monthly_trend": monthly_trend,
