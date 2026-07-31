@@ -41,6 +41,9 @@ urlpatterns = [
     # ── Phase 7 — Investments & Net Worth ─────────────────────────────
     path("api/investments/", include("apps.investments.urls")),
     path("api/net-worth/", NetWorthView.as_view(), name="net-worth"),
+    # ── Phase 8 — AI Advisor & Receipt Scanner ────────────────────────
+    path("api/ai/", include("apps.ai.urls")),
+    path("api/receipts/", include("apps.receipts.urls")),
 ]
 
 # Serve media files in development

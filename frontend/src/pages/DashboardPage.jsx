@@ -16,7 +16,8 @@ import {
   RefreshCw,
   Target,
   AlertTriangle,
-  CheckCircle,
+  Bot,
+  Receipt,
 } from "lucide-react"
 import {
   ResponsiveContainer,
@@ -41,6 +42,8 @@ import ChartCard from "../components/ui/ChartCard"
 import EmptyChartState from "../components/ui/EmptyChartState"
 import SkeletonLoader from "../components/ui/SkeletonLoader"
 import { formatINR } from "../utils/currency"
+import { aiService } from "../services/aiService"
+import { receiptService } from "../services/receiptService"
 import "./DashboardPage.css"
 
 // ── Budget Widget ───────────────────────────────────────────────
@@ -299,6 +302,9 @@ export default function DashboardPage() {
   const [period, setPeriod] = useState("this_month")
   const [startDate, setStartDate] = useState("")
   const [endDate, setEndDate] = useState("")
+  const [insights, setInsights] = useState(null)
+  const [recentReceipts, setRecentReceipts] = useState([])
+  const [loadingSideWidgets, setLoadingSideWidgets] = useState(false)
 
   const loadData = () => {
     dispatch(fetchDashboardSummary({
@@ -311,6 +317,27 @@ export default function DashboardPage() {
   useEffect(() => {
     loadData()
   }, [dispatch, period, startDate, endDate])
+
+  useEffect(() => {
+    const loadSideWidgets = async () => {
+      setLoadingSideWidgets(true)
+      try {
+        const [insightsRes, receiptsRes] = await Promise.all([
+          aiService.getInsights(),
+          receiptService.getReceipts(),
+        ])
+        setInsights(insightsRes.data)
+        setRecentReceipts((receiptsRes.data || []).slice(0, 3))
+      } catch {
+        setInsights(null)
+        setRecentReceipts([])
+      } finally {
+        setLoadingSideWidgets(false)
+      }
+    }
+
+    loadSideWidgets()
+  }, [])
 
   const currency = user?.currency || "INR"
 
@@ -539,6 +566,84 @@ export default function DashboardPage() {
         />
         <BudgetOverviewWidget budgetSummary={summary?.budget_summary} />
         <GoalsWidget goalSummary={summary?.goal_summary} />
+      </div>
+
+      {/* Phase 8 — AI + Receipts Widgets */}
+      <div className="dashboard-phase8-grid">
+        <div className="db-widget">
+          <div className="db-widget__header">
+            <div>
+              <h3 className="db-widget__title">AI Insight Snapshot</h3>
+              <p className="db-widget__sub">Deterministic highlights from your latest data</p>
+            </div>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('/ai-advisor')}>
+              Open Advisor <ArrowRight size={14} />
+            </button>
+          </div>
+
+          {loadingSideWidgets ? (
+            <p className="db-widget__sub">Loading AI insights...</p>
+          ) : insights ? (
+            <div className="db-ai-points">
+              <div className="db-ai-point">
+                <Bot size={14} />
+                <span>
+                  Top spend: <strong>{insights.highest_spending_category?.category || "N/A"}</strong>
+                </span>
+              </div>
+              <div className="db-ai-point">
+                <AlertTriangle size={14} />
+                <span>
+                  Budget warnings: <strong>{insights.budget_warnings?.length || 0}</strong>
+                </span>
+              </div>
+              <div className="db-ai-point">
+                <Wallet size={14} />
+                <span>
+                  Savings rate: <strong>{insights.savings_rate_observation?.savings_rate_percentage || 0}%</strong>
+                </span>
+              </div>
+            </div>
+          ) : (
+            <p className="db-widget__sub">AI insight preview is unavailable right now.</p>
+          )}
+        </div>
+
+        <div className="db-widget">
+          <div className="db-widget__header">
+            <div>
+              <h3 className="db-widget__title">Receipt Scanner</h3>
+              <p className="db-widget__sub">Quick upload and processing status</p>
+            </div>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('/receipts')}>
+              <Receipt size={14} /> Open Receipts
+            </button>
+          </div>
+
+          {loadingSideWidgets ? (
+            <p className="db-widget__sub">Loading receipt statuses...</p>
+          ) : recentReceipts.length === 0 ? (
+            <div className="db-widget__empty">
+              <Receipt size={24} style={{ opacity: 0.5 }} />
+              <p>No receipts uploaded yet.</p>
+            </div>
+          ) : (
+            <div className="db-budget-list">
+              {recentReceipts.map((receipt) => (
+                <div key={receipt.id} className="db-receipt-row">
+                  <div className="db-budget-row__top">
+                    <span className="db-budget-row__chip">{receipt.merchant_name || receipt.original_filename}</span>
+                    <span className="db-budget-row__pct">{receipt.processing_status}</span>
+                  </div>
+                  <div className="db-budget-row__amounts">
+                    <span>{receipt.transaction_date || "No date"}</span>
+                    <span>{receipt.total_amount ? formatINR(receipt.total_amount) : "No amount"}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="recent-tx-card">
