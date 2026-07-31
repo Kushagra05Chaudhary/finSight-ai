@@ -11,6 +11,11 @@ import transactionReducer from "./transactionSlice"
 import reportReducer from "./reportSlice"
 import budgetReducer from "./budgetSlice"
 import goalReducer from "./goalSlice"
+import billReducer from "./billSlice"
+import investmentReducer from "./investmentSlice"
+import aiReducer from "./aiSlice"
+import receiptReducer from "./receiptSlice"
+import adminReducer from "./adminSlice"
 
 export const store = configureStore({
   reducer: {
@@ -22,6 +27,11 @@ export const store = configureStore({
     reports: reportReducer,
     budgets: budgetReducer,
     goals: goalReducer,
+    bills: billReducer,
+    investments: investmentReducer,
+    ai: aiReducer,
+    receipts: receiptReducer,
+    admin: adminReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
@@ -33,6 +43,8 @@ export const store = configureStore({
           "expenses/createExpense/fulfilled",
           "expenses/updateExpense/pending",
           "expenses/updateExpense/fulfilled",
+          "receipts/uploadReceipt/pending",
+          "receipts/uploadReceipt/fulfilled",
         ],
       },
     }),

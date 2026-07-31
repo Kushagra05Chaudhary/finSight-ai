@@ -84,6 +84,63 @@ services:
     networks:
       - finsight_network
 
+  # ──────────────────────────────────────────────────
+  # Redis In-Memory Cache & Task Queue
+  # ──────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: finsight_redis
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - finsight_network
+
+  # ──────────────────────────────────────────────────
+  # Celery Worker
+  # ──────────────────────────────────────────────────
+  celery:
+    build:
+      context: ./backend
+    container_name: finsight_celery_worker
+    entrypoint: []
+    command: celery -A config worker -l info
+    env_file:
+      - .env
+      - ./backend/.env
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - finsight_network
+
+  # ──────────────────────────────────────────────────
+  # Celery Beat Scheduler
+  # ──────────────────────────────────────────────────
+  celery-beat:
+    build:
+      context: ./backend
+    container_name: finsight_celery_beat
+    entrypoint: []
+    command: celery -A config beat -l info
+    env_file:
+      - .env
+      - ./backend/.env
+    volumes:
+      - ./backend:/app
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - finsight_network
+
 # ──────────────────────────────────────────────────
 # Named Volumes
 # ──────────────────────────────────────────────────

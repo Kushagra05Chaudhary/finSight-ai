@@ -8,6 +8,7 @@ import { useDispatch } from 'react-redux'
 
 import { forceLogout } from './store/authSlice'
 import AppRoutes from './routes'
+import ErrorBoundary from './components/ErrorBoundary'
 
 export default function App() {
   const dispatch = useDispatch()
@@ -19,5 +20,9 @@ export default function App() {
     return () => window.removeEventListener('fs:auth:expired', handler)
   }, [dispatch])
 
-  return <AppRoutes />
+  return (
+    <ErrorBoundary>
+      <AppRoutes />
+    </ErrorBoundary>
+  )
 }
